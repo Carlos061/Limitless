@@ -1,0 +1,22 @@
+{
+  "name": "Surpassing My Limits",
+  "short_name": "SML",
+  "description": "Carl's life management system — schedule, budget, tracker",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0C0F13",
+  "theme_color": "#0C0F13",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

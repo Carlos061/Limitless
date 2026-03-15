@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0C0F13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Surpassing My Limits</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0C0F13;--card:#151A22;--accent:#F59E0B;--green:#10B981;--red:#EF4444;--blue:#3B82F6;--purple:#8B5CF6;--pink:#EC4899;--cyan:#06B6D4;--text:#E2E8F0;--dim:#94A3B8;--border:#1E293B;--orange:#F97316;--teal:#14B8A6;--indigo:#6366F1}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+.app{max-width:500px;margin:0 auto;padding:12px 12px 80px}
+.header{display:flex;align-items:center;gap:8px;padding:8px 0 12px}
+.header-title{color:var(--accent);font-size:15px;font-weight:800;letter-spacing:-0.5px}
+.streak-badge{background:var(--green);color:#000;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700;margin-left:auto}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;padding:10px 0 8px;background:none;border:none;color:var(--dim);font-size:9px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;transition:color 0.15s}
+.nav-btn.active{color:var(--accent)}
+.nav-icon{font-size:18px}
+.card{background:var(--card);border-radius:12px;padding:14px;border:1px solid var(--border);margin-bottom:10px}
+.card-accent{border-left:3px solid var(--accent)}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:9px;font-weight:700;letter-spacing:0.3px;text-transform:uppercase}
+.check-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border-radius:12px;border:1px solid var(--border);margin-bottom:6px;cursor:pointer;transition:all 0.15s;-webkit-user-select:none;user-select:none}
+.check-item.checked{border-color:var(--item-color,var(--accent));background:color-mix(in srgb,var(--item-color,var(--accent)) 8%,var(--card))}
+.check-box{width:30px;height:30px;border-radius:8px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;flex-shrink:0;transition:all 0.15s}
+.check-item.checked .check-box{background:var(--item-color,var(--accent));border-color:var(--item-color,var(--accent))}
+.check-label{font-size:12px;font-weight:600;color:var(--dim)}
+.check-item.checked .check-label{color:var(--text)}
+.check-note{font-size:9px;color:var(--dim);margin-top:1px}
+.pct-ring{width:64px;height:64px;position:relative;flex-shrink:0}
+.pct-ring svg{transform:rotate(-90deg)}
+.pct-ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}
+.week-grid{display:flex;gap:4px}
+.week-cell{flex:1;text-align:center}
+.week-cell-label{font-size:9px;font-weight:700;margin-bottom:3px}
+.week-cell-bar{height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:1px solid var(--border)}
+.bar-row{margin-bottom:10px}
+.bar-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px}
+.bar-track{background:var(--bg);border-radius:3px;height:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 0.3s}
+.score-row{display:flex;gap:3px;margin-bottom:8px}
+.score-btn{flex:1;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--dim);font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.1s}
+.score-btn.active{color:var(--text)}
+.traffic-row{display:flex;gap:6px;margin-bottom:8px}
+.traffic-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--dim);font-size:10px;text-align:center;cursor:pointer;font-weight:600;font-family:inherit;transition:all 0.1s}
+.traffic-btn.active{color:var(--text)}
+textarea,input[type=text],input[type=number]{font-family:inherit;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:11px;outline:none;width:100%;box-sizing:border-box}
+textarea{min-height:70px;resize:vertical;line-height:1.5}
+input[type=number]{width:60px;text-align:center}
+input[type=range]{accent-color:var(--accent);width:100%}
+.note-item{display:flex;gap:6px;margin-top:5px;align-items:flex-start}
+.note-dot{color:var(--accent);font-size:10px;margin-top:1px;flex-shrink:0}
+.note-text{color:var(--dim);font-size:10px;line-height:1.3;flex:1}
+.note-del{background:none;border:none;color:var(--red);font-size:10px;cursor:pointer;padding:0 4px;opacity:0.6}
+.sched-block{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 15%,transparent)}
+.sched-time{width:46px;flex-shrink:0;font-size:10px;font-weight:700;font-family:monospace}
+.sched-bar{width:3px;border-radius:2px;flex-shrink:0}
+.sched-act{font-size:11px;font-weight:600}
+.sched-goals{margin-top:3px}
+.sched-goal{display:flex;gap:4px;font-size:10px;color:var(--dim);line-height:1.3;margin-bottom:1px}
+.sched-alt{margin-top:4px;background:var(--bg);border-radius:6px;padding:4px 8px;border-left:2px solid var(--orange);font-size:10px}
+.sched-note{font-size:9px;color:var(--dim);font-style:italic;margin-top:2px}
+.budget-bar{margin-bottom:12px}
+.hidden{display:none}
+@media(max-width:360px){.app{padding:8px 8px 80px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="nav" id="nav"></nav>
+
+<script>
+// ===== DATA LAYER =====
+const DB = {
+  get(key) { try { return JSON.parse(localStorage.getItem('sml_' + key)) } catch(e) { return null } },
+  set(key, val) { try { localStorage.setItem('sml_' + key, JSON.stringify(val)) } catch(e) {} },
+  daily: null, weekly: null, lessons: null,
+  load() {
+    this.daily = this.get('daily') || {};
+    this.weekly = this.get('weekly') || {};
+    this.lessons = this.get('lessons') || {};
+  },
+  saveDaily() { this.set('daily', this.daily) },
+  saveWeekly() { this.set('weekly', this.weekly) },
+  saveLessons() { this.set('lessons', this.lessons) },
+  toggle(date, id) { const k = date + ':' + id; this.daily[k] = !this.daily[k]; this.saveDaily() },
+  checked(date, id) { return !!this.daily[date + ':' + id] },
+  wGet(wk, id) { return this.weekly[wk + ':' + id] || '' },
+  wSet(wk, id, v) { this.weekly[wk + ':' + id] = v; this.saveWeekly() },
+  addNote(date, text) { if (!this.lessons[date]) this.lessons[date] = []; this.lessons[date].push(text); this.saveLessons() },
+  delNote(date, i) { if (this.lessons[date]) { this.lessons[date].splice(i, 1); if (!this.lessons[date].length) delete this.lessons[date]; this.saveLessons() } },
+  reset() { localStorage.removeItem('sml_daily'); localStorage.removeItem('sml_weekly'); localStorage.removeItem('sml_lessons'); this.load() }
+};
+DB.load();
+
+// ===== CONSTANTS =====
+const ITEMS = [
+  { id:'cert', label:'Cert study', icon:'📚', color:'var(--purple)', days:[1,2,3,4,5,6,0], note:'Any amount. Even 15 min counts.' },
+  { id:'gym', label:'Gym / Hockey / Exercise', icon:'💪', color:'var(--green)', days:[1,2,3,4,5,6,0], note:'Gym, hockey training, match, or any workout.' },
+  { id:'kaunta', label:'KauntaBook logged', icon:'💰', color:'var(--orange)', days:[0,1,2,3,4,5,6], note:'ALL transactions logged today?' },
+  { id:'prayers', label:'Family prayers', icon:'🙏', color:'var(--pink)', days:[0,1,2,3,4,5,6] },
+  { id:'breakfast', label:'Breakfast at home', icon:'🍳', color:'var(--accent)', days:[1,2,3,5,6,0], note:'Saves UGX 1-2K per day.' },
+  { id:'skincare', label:'Skincare AM + PM', icon:'✨', color:'var(--cyan)', days:[0,1,2,3,4,5,6] },
+  { id:'water', label:'2L+ water', icon:'💧', color:'var(--blue)', days:[0,1,2,3,4,5,6] },
+  { id:'project', label:'Project work', icon:'💻', color:'var(--indigo)', days:[4,6,0], note:'Statiofy, stock system, or any project.' },
+  { id:'rotaract', label:'Rotaract', icon:'🤝', color:'var(--teal)', days:[2,3,5], note:'Friday meeting or Tue/Wed visit.' },
+  { id:'sleep', label:'7+ hours sleep', icon:'😴', color:'var(--dim)', days:[0,2,3,4,5,6], note:'Monday night excluded (overtime).' },
+];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DOW_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const SCHEDULE = {
+  1: { theme:'The Long Day 🔥', blocks:[
+    {t:'5:30',a:'Wake, breakfast at home, prep',d:'work',dur:'50m',l:1},
+    {t:'6:20',a:'Boda to work',d:'work',dur:'30m',l:1,n:'UGX 5,000'},
+    {t:'7:00',a:'WORK + OVERTIME (reports)',d:'work',dur:'16h',l:1,g:['Note 1 interesting IT thing you saw today']},
+    {t:'11:00',a:'Boda home',d:'work',dur:'30m',l:1,n:'UGX 5,000'},
+    {t:'11:30',a:'Quick hygiene → sleep',d:'rest',dur:'',l:1,n:'~5.5h sleep. Monday is survival.'},
+  ]},
+  2: { theme:'Gym + Study 💪📚', blocks:[
+    {t:'5:30',a:'Wake, breakfast, pack gym kit',d:'health',dur:'50m',l:1},
+    {t:'6:20',a:'Boda to work',d:'work',dur:'30m',l:1,n:'UGX 5,000'},
+    {t:'7:00',a:'WORK',d:'work',dur:'10h',l:1},
+    {t:'5:00',a:'GYM — upper body + core',d:'gym',dur:'55m',g:['Bench, rows, overhead press, pullups','Shower at gym'],alt:'Rotaract visit (KCC): Skip gym. Boda to venue. No study tonight.'},
+    {t:'6:00',a:'Boda home',d:'work',dur:'40m',l:1,n:'UGX 5,000'},
+    {t:'6:40',a:'Chores + dinner',d:'chores',dur:'50m',l:1},
+    {t:'7:30',a:'CERT STUDY — deep focus',d:'education',dur:'90m',g:['#1 weekday study block','Labs + theory. Phone away.']},
+    {t:'9:00',a:'Wind down: scroll, game, text',d:'fun',dur:'30m'},
+    {t:'9:30',a:'KauntaBook + prep hockey kit for Wed',d:'finances',dur:'15m'},
+    {t:'10:00',a:'FAMILY PRAYERS',d:'spiritual',dur:'40m',l:1},
+    {t:'10:40',a:'Sleep',d:'rest',l:1},
+  ]},
+  3: { theme:'Hockey Night 🏑', blocks:[
+    {t:'5:30',a:'Wake, breakfast, grab hockey + work bag',d:'health',dur:'50m',l:1},
+    {t:'6:20',a:'Boda to work',d:'work',dur:'30m',l:1},
+    {t:'7:00',a:'WORK',d:'work',dur:'10h',l:1},
+    {t:'5:00',a:'Walk to pitch (12 min) → HOCKEY TRAINING',d:'hockey',dur:'2h',l:1,g:['Fitness + fun + team bonding'],alt:'MUBS visit (rare): Skip hockey. Only for special events.'},
+    {t:'7:00',a:'Boda home',d:'work',dur:'40m',l:1},
+    {t:'7:40',a:'Shower + dinner',d:'rest',dur:'35m',l:1},
+    {t:'8:15',a:'Light study OR rest',d:'education',dur:'55m',g:['Video lecture (passive) or reading','Or game/scroll — brain is tired from training']},
+    {t:'9:10',a:'KauntaBook + prep Thursday files',d:'finances',dur:'10m'},
+    {t:'9:20',a:'Personal time',d:'fun',dur:'30m'},
+    {t:'10:00',a:'FAMILY PRAYERS',d:'spiritual',dur:'40m',l:1},
+    {t:'10:40',a:'Sleep',d:'rest',l:1},
+  ]},
+  4: { theme:'Reports + Golden Evening 📊✨', blocks:[
+    {t:'6:30',a:'Wake (no commute!). Full routine, cook breakfast.',d:'health',dur:'50m'},
+    {t:'7:20',a:'REPORTS — Block 1',d:'work',dur:'5h',l:1},
+    {t:'12:20',a:'Lunch + walk outside',d:'rest',dur:'40m',l:1},
+    {t:'1:00',a:'GYM (optional, travel to gym near work)',d:'gym',dur:'90m',g:['Lower body + cardio'],alt:'Skip gym: continue reports, finish early, gain evening time.'},
+    {t:'2:30',a:'REPORTS — Block 2',d:'work',dur:'4h',l:1},
+    {t:'6:30',a:'Chores: deep clean, laundry, iron clothes',d:'chores',dur:'45m',l:1},
+    {t:'7:15',a:'Dinner',d:'rest',dur:'20m',l:1},
+    {t:'7:35',a:'CERT STUDY — deep focus (GOLDMINE)',d:'education',dur:'80m',g:['Labs, practice exams, hard concepts','If Tue was lost to Rotaract: do 2h here']},
+    {t:'8:55',a:'PROJECT: Statiofy or stock system',d:'technology',dur:'35m',g:['Pick ONE task. 35 min sprint. Commit to GitHub.']},
+    {t:'9:30',a:'KauntaBook + plan Friday',d:'finances',dur:'15m'},
+    {t:'10:00',a:'FAMILY PRAYERS',d:'spiritual',dur:'40m',l:1},
+    {t:'10:40',a:'Sleep (best night: ~7h50m)',d:'rest',l:1},
+  ]},
+  5: { theme:'Rotaract Night 🤝', blocks:[
+    {t:'5:30',a:'Wake, breakfast, prep',d:'health',dur:'50m',l:1},
+    {t:'6:20',a:'Boda to work',d:'work',dur:'30m',l:1},
+    {t:'7:00',a:'WORK',d:'work',dur:'10h',l:1},
+    {t:'5:00',a:'Quick gym (optional, 45 min)',d:'gym',dur:'45m',alt:'Skip if tired. Not every Friday needs gym.'},
+    {t:'5:50',a:'Boda to Rotaract venue',d:'social',dur:'30m',l:1},
+    {t:'6:30',a:'ROTARACT MEETING',d:'rotaract',dur:'3h',l:1,g:['Social + Networking + Leadership prep','Volunteer to present when possible']},
+    {t:'9:30',a:'Boda home',d:'social',dur:'30m',l:1},
+    {t:'10:00',a:'FAMILY PRAYERS',d:'spiritual',dur:'40m',l:1},
+    {t:'10:40',a:'WEEKLY FINANCE REVIEW (15 min)',d:'finances',dur:'15m',g:['Review ALL expenses this week','Transport under 50K?']},
+    {t:'10:55',a:'Sleep',d:'rest',l:1},
+  ]},
+  6: { theme:'Power Day ⚡ (FREE)', blocks:[
+    {t:'6:30',a:'Wake naturally. Full routine. Cook.',d:'health',dur:'50m'},
+    {t:'7:20',a:'DEEP CERT STUDY',d:'education',dur:'2.5h',g:['Most important block of the WEEK','Hardest material. Labs. Practice exams.']},
+    {t:'9:50',a:'Break',d:'rest',dur:'25m'},
+    {t:'10:15',a:'PROJECT SPRINT',d:'technology',dur:'2h',g:['Statiofy or stock system. Ship something.']},
+    {t:'12:15',a:'Lunch + rest',d:'rest',dur:'60m'},
+    {t:'1:15',a:'Errands: haircut, groceries, admin, content',d:'errands',dur:'75m'},
+    {t:'2:30',a:'HOCKEY MATCH or GYM or free time',d:'hockey',dur:'3h',alt:'No match: Gym 1h + bonus time.'},
+    {t:'5:30',a:'DATE (alt weeks) or FRIENDS/FUN',d:'date',dur:'2.5h',g:['Date: budget UGX 40K','Fun: movies, eat out, game, chill']},
+    {t:'8:00',a:'Wind down, head home',d:'rest',dur:'30m'},
+    {t:'8:30',a:'Journal + weekly planning',d:'planning',dur:'40m'},
+    {t:'9:10',a:'KauntaBook weekly review',d:'finances',dur:'15m'},
+    {t:'9:30',a:'Prep tomorrow',d:'planning',dur:'15m'},
+    {t:'10:00',a:'FAMILY PRAYERS',d:'spiritual',dur:'40m',l:1},
+    {t:'10:40',a:'Sleep',d:'rest',l:1},
+  ]},
+  0: { theme:'Church + Recovery ⛪ (FREE)', blocks:[
+    {t:'7:00',a:'Wake naturally. Full routine.',d:'health',dur:'30m'},
+    {t:'7:30',a:'Breakfast + non-technical reading',d:'education',dur:'40m'},
+    {t:'8:10',a:'Get ready → Church',d:'spiritual',dur:'2.5h',l:1},
+    {t:'11:00',a:'Family time + lunch',d:'family',dur:'1.5h'},
+    {t:'12:30',a:'Cert study',d:'education',dur:'2h'},
+    {t:'2:30',a:'Break',d:'rest',dur:'20m'},
+    {t:'2:50',a:'HOCKEY MATCH or projects or date/fun',d:'hockey',dur:'2.5h',alt:'No match: project sprint or social time.'},
+    {t:'5:30',a:'Personal time: game, movie, chill',d:'fun',dur:'90m'},
+    {t:'7:00',a:'Dinner + family',d:'family',dur:'60m'},
+    {t:'8:00',a:'Planning + prep Monday',d:'planning',dur:'30m',g:['Iron Monday clothes. Pack bag.']},
+    {t:'8:30',a:'Chores catch-up + wind down',d:'chores',dur:'80m'},
+    {t:'10:00',a:'FAMILY PRAYERS',d:'spiritual',dur:'40m',l:1},
+    {t:'10:40',a:'Sleep — Monday is coming',d:'rest',l:1},
+  ]},
+};
+const BUDGET = [
+  {n:'Tithe & Offerings',a:130000,c:'var(--orange)',f:1},
+  {n:'Internet (5G)',a:100000,c:'var(--cyan)',f:1},
+  {n:'SACCO',a:100000,c:'var(--blue)',f:1},
+  {n:'Xeno Investment',a:100000,c:'var(--green)',f:1},
+  {n:'Transport (boda)',a:200000,c:'var(--red)'},
+  {n:'Food & snacks',a:80000,c:'var(--accent)'},
+  {n:'Gym',a:40000,c:'var(--green)'},
+  {n:'Dates (2x/mo)',a:80000,c:'var(--pink)'},
+  {n:'Cert fund',a:50000,c:'var(--purple)',f:1},
+  {n:'Personal care',a:30000,c:'var(--dim)'},
+  {n:'Gifts',a:20000,c:'var(--pink)'},
+  {n:'Community',a:15000,c:'var(--teal)'},
+  {n:'Fun',a:25000,c:'#F472B6'},
+  {n:'Emergency buffer',a:30000,c:'var(--red)',f:1},
+];
+const DEPTCOLORS = {work:'var(--dim)',health:'var(--green)',education:'var(--purple)',gym:'var(--green)',hockey:'var(--cyan)',chores:'#A8A29E',rest:'var(--cyan)',finances:'var(--orange)',fun:'#F472B6',social:'var(--teal)',rotaract:'var(--teal)',spiritual:'var(--pink)',technology:'var(--indigo)',planning:'var(--accent)',date:'#FB7185',errands:'#A78BFA',family:'var(--pink)'};
+
+// ===== UTILS =====
+const dateStr = d => d.toISOString().split('T')[0];
+const today = new Date();
+const todayS = dateStr(today);
+const todayDow = today.getDay();
+function weekId(d) { const j = new Date(d.getFullYear(),0,1); return d.getFullYear()+'-W'+String(Math.ceil(((d-j)/864e5+j.getDay()+1)/7)).padStart(2,'0') }
+function getWeekDates(off=0) { const d=new Date(today); d.setDate(d.getDate()-d.getDay()+1+off*7); return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x}) }
+function dayScore(ds, dow) { const ap=ITEMS.filter(i=>i.days.includes(dow)); const dn=ap.filter(i=>DB.checked(ds,i.id)).length; return {done:dn,total:ap.length,pct:ap.length?Math.round(dn/ap.length*100):0} }
+
+// ===== APP STATE =====
+let currentTab = 'today';
+let weekOffset = 0;
+
+// ===== RENDER =====
+function render() {
+  const app = document.getElementById('app');
+  const nav = document.getElementById('nav');
+
+  // Streak
+  let streak = 0;
+  for (let i=0;i<90;i++) { const d=new Date(today);d.setDate(d.getDate()-i); const s=dayScore(dateStr(d),d.getDay()); if(s.pct>=60&&s.total>0)streak++;else if(i>0)break }
+
+  // Header
+  let h = `<div class="header"><span style="color:var(--accent);font-size:15px">⚡</span><span class="header-title">SURPASSING MY LIMITS</span>`;
+  if (streak > 0) h += `<span class="streak-badge">🔥 ${streak}d</span>`;
+  h += `</div>`;
+
+  // Tabs content
+  if (currentTab === 'today') h += renderToday();
+  else if (currentTab === 'week') h += renderWeek();
+  else if (currentTab === 'schedule') h += renderSchedule();
+  else if (currentTab === 'budget') h += renderBudget();
+  else if (currentTab === 'insights') h += renderInsights();
+
+  app.innerHTML = h;
+
+  // Nav
+  const tabs = [
+    {id:'today',icon:'☀',label:'Today'},
+    {id:'schedule',icon:'◧',label:'Schedule'},
+    {id:'budget',icon:'◉',label:'Budget'},
+    {id:'week',icon:'◈',label:'Week'},
+    {id:'insights',icon:'★',label:'Insights'},
+  ];
+  nav.innerHTML = tabs.map(t => `<button class="nav-btn ${currentTab===t.id?'active':''}" onclick="switchTab('${t.id}')"><span class="nav-icon">${t.icon}</span>${t.label}</button>`).join('');
+
+  bindEvents();
+}
+
+function renderToday() {
+  const sc = dayScore(todayS, todayDow);
+  const applicable = ITEMS.filter(i => i.days.includes(todayDow));
+  const col = sc.pct >= 80 ? 'var(--green)' : sc.pct >= 50 ? 'var(--accent)' : 'var(--red)';
+  const notes = DB.lessons[todayS] || [];
+
+  let h = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div><div style="font-size:16px;font-weight:800">${DOW_FULL[todayDow]}</div><div style="color:var(--dim);font-size:11px">${todayS}</div></div><div style="text-align:right"><div style="color:${col};font-size:28px;font-weight:800">${sc.pct}%</div><div style="color:var(--dim);font-size:10px">${sc.done}/${sc.total} done</div></div></div><div style="background:var(--bg);border-radius:6px;height:8px;overflow:hidden"><div style="width:${sc.pct}%;height:100%;border-radius:6px;background:${col};transition:width 0.3s"></div></div></div>`;
+
+  h += `<div style="color:var(--dim);font-size:10px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;padding:0 4px;margin-bottom:6px">Tap to check off — before prayers</div>`;
+
+  applicable.forEach(item => {
+    const ck = DB.checked(todayS, item.id);
+    h += `<div class="check-item ${ck?'checked':''}" style="--item-color:${item.color}" data-toggle="${item.id}"><div class="check-box">${ck?'✓':''}</div><div style="flex:1"><div class="check-label">${item.icon} ${item.label}</div>${item.note?`<div class="check-note">${item.note}</div>`:''}</div></div>`;
+  });
+
+  h += `<div class="card card-accent" style="margin-top:10px"><div style="color:var(--accent);font-size:11px;font-weight:700;margin-bottom:6px">What else happened today?</div><div style="display:flex;gap:6px"><input type="text" id="noteInput" placeholder="Unexpected expense, lesson, win..." style="flex:1"><button onclick="addNote()" style="background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:8px 14px;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit">+</button></div>`;
+  notes.forEach((n,i) => {
+    h += `<div class="note-item"><span class="note-dot">•</span><span class="note-text">${esc(n)}</span><button class="note-del" onclick="delNote('${todayS}',${i})">✕</button></div>`;
+  });
+  h += `</div>`;
+  return h;
+}
+
+function renderWeek() {
+  const dates = getWeekDates(weekOffset);
+  const wk = weekId(dates[0]);
+  const scores = dates.map(d => dayScore(dateStr(d), d.getDay()));
+  const avg = Math.round(scores.reduce((s,x)=>s+x.pct,0)/7);
+
+  let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><button onclick="weekNav(-1)" style="background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--dim);padding:6px 12px;cursor:pointer;font-family:inherit">←</button><div style="text-align:center"><div style="font-size:12px;font-weight:700">${dateStr(dates[0])} — ${dateStr(dates[6])}</div><div style="color:var(--dim);font-size:10px">${weekOffset===0?'This week':weekOffset===-1?'Last week':Math.abs(weekOffset)+' weeks '+(weekOffset<0?'ago':'ahead')}</div></div><button onclick="weekNav(1)" style="background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--dim);padding:6px 12px;cursor:pointer;font-family:inherit;opacity:${weekOffset>=0?0.3:1}">→</button></div>`;
+
+  // Week grid
+  const acol = avg>=70?'var(--green)':avg>=50?'var(--accent)':'var(--red)';
+  h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:14px;font-weight:700">Week Score</span><span style="color:${acol};font-size:28px;font-weight:800">${avg}%</span></div><div class="week-grid">`;
+  dates.forEach((d,i) => {
+    const ds=dateStr(d), sc=scores[i], fut=d>today, isT=ds===todayS;
+    const c = fut?'var(--bg)':sc.pct>=80?'color-mix(in srgb,var(--green) 25%,var(--bg))':sc.pct>=50?'color-mix(in srgb,var(--accent) 20%,var(--bg))':sc.pct>0?'color-mix(in srgb,var(--red) 20%,var(--bg))':'var(--bg)';
+    const tc = fut?'var(--dim)':sc.pct>=80?'var(--green)':sc.pct>=50?'var(--accent)':sc.total===0?'var(--dim)':'var(--red)';
+    h += `<div class="week-cell"><div class="week-cell-label" style="color:${isT?'var(--accent)':'var(--dim)'}">${DOW[d.getDay()]}</div><div class="week-cell-bar" style="background:${c};${isT?'border:2px solid var(--accent)':''}"><span style="color:${tc}">${fut?'-':sc.pct+'%'}</span></div><div style="color:var(--dim);font-size:8px;margin-top:2px">${sc.done}/${sc.total}</div></div>`;
+  });
+  h += `</div></div>`;
+
+  // Habit streaks
+  h += `<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:8px">Habit Streaks</div>`;
+  ITEMS.forEach(item => {
+    const hits = dates.filter(d => d<=today && item.days.includes(d.getDay()) && DB.checked(dateStr(d),item.id)).length;
+    const poss = dates.filter(d => d<=today && item.days.includes(d.getDay())).length;
+    const p = poss?Math.round(hits/poss*100):0;
+    const c = p>=80?'var(--green)':p>=50?'var(--accent)':'var(--red)';
+    h += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="font-size:12px;width:20px">${item.icon}</span><span style="color:var(--dim);font-size:10px;flex:1">${item.label}</span><div style="width:50px;background:var(--bg);border-radius:3px;height:5px;overflow:hidden"><div style="width:${p}%;height:100%;background:${c};border-radius:3px"></div></div><span style="color:${c};font-size:10px;font-weight:700;width:30px;text-align:right">${hits}/${poss}</span></div>`;
+  });
+  h += `</div>`;
+
+  // Weekly review
+  h += `<div class="card card-accent" style="--accent:var(--purple);border-left-color:var(--purple)"><div style="color:var(--purple);font-size:12px;font-weight:700;margin-bottom:10px">Weekly Review</div>`;
+
+  // Number inputs
+  [{id:'cert_hrs',l:'Cert study hours',t:'7-8h'},{id:'transport_k',l:'Transport spent (K)',t:'Under 55K'},{id:'negative',l:'Negative balance days',t:'Zero'}].forEach(q => {
+    const v = DB.wGet(wk,q.id);
+    h += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="color:var(--dim);font-size:11px;flex:1">${q.l}</span><input type="number" value="${v}" data-wk="${wk}" data-wid="${q.id}" class="wk-num" style="width:60px"><span style="color:var(--dim);font-size:9px;width:60px">Target: ${q.t}</span></div>`;
+  });
+
+  // Score sliders
+  [{id:'career',l:'Career & Education',c:'var(--blue)'},{id:'health_s',l:'Health & Fitness',c:'var(--green)'},{id:'finance_s',l:'Financial Discipline',c:'var(--orange)'},{id:'social_s',l:'Social & Relationships',c:'var(--teal)'}].forEach(q => {
+    const v = parseInt(DB.wGet(wk,q.id)) || 0;
+    h += `<div style="margin-bottom:8px"><div style="color:var(--dim);font-size:11px;margin-bottom:3px">${q.l}</div><div class="score-row">${[1,2,3,4,5,6,7,8,9,10].map(n => {
+      const ac = v>=n;
+      const sc = n>=8?'var(--green)':n>=5?'var(--accent)':'var(--red)';
+      return `<button class="score-btn ${ac?'active':''}" style="${ac?`background:color-mix(in srgb,${sc} 30%,var(--bg));border-color:${sc};color:var(--text)`:''}" onclick="setWk('${wk}','${q.id}',${n})">${n}</button>`;
+    }).join('')}</div></div>`;
+  });
+
+  // Traffic light
+  const ev = DB.wGet(wk,'energy');
+  h += `<div style="margin-bottom:8px"><div style="color:var(--dim);font-size:11px;margin-bottom:3px">Energy Level</div><div class="traffic-row">${[{v:'green',l:'🟢 Thriving',c:'var(--green)'},{v:'yellow',l:'🟡 Strained',c:'var(--accent)'},{v:'red',l:'🔴 Burnout',c:'var(--red)'}].map(o => `<button class="traffic-btn ${ev===o.v?'active':''}" style="${ev===o.v?`background:color-mix(in srgb,${o.c} 20%,var(--bg));border-color:${o.c};color:${o.c}`:''}" onclick="setWk('${wk}','energy','${o.v}')">${o.l}</button>`).join('')}</div></div>`;
+
+  // Reflection
+  h += `<div style="margin-top:8px"><div style="color:var(--accent);font-size:11px;font-weight:700;margin-bottom:4px">Reflection: what will I do differently?</div><textarea id="reflectionBox" data-wk="${wk}" placeholder="What went well? What surprised me? What changes next week?">${esc(DB.wGet(wk,'reflection'))}</textarea></div>`;
+
+  h += `</div>`;
+  return h;
+}
+
+function renderSchedule() {
+  const sched = SCHEDULE[todayDow];
+  let h = `<div class="card" style="border-top:3px solid var(--accent)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:16px;font-weight:800">${DOW_FULL[todayDow]}</span><span class="tag" style="background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)">${sched.theme}</span></div></div>`;
+
+  sched.blocks.forEach(b => {
+    const c = DEPTCOLORS[b.d] || 'var(--dim)';
+    h += `<div class="sched-block"><div class="sched-time" style="color:${b.l?'var(--dim)':'var(--accent)'}">${b.t}${b.dur?`<div style="color:var(--dim);font-size:8px">${b.dur}</div>`:''}</div><div class="sched-bar" style="background:${b.l?'#475569':c}"></div><div style="flex:1"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span class="sched-act" style="color:${b.l?'var(--dim)':'var(--text)'}">${b.a}</span><span class="tag" style="background:color-mix(in srgb,${b.l?'#475569':c} 15%,transparent);color:${b.l?'#475569':c}">${b.l?'FIXED':b.d}</span></div>`;
+    if (b.g) { h += `<div class="sched-goals">`; b.g.forEach(g => h += `<div class="sched-goal"><span style="color:${c};font-size:8px;margin-top:2px">▸</span><span>${g}</span></div>`); h += `</div>` }
+    if (b.alt) h += `<div class="sched-alt"><span style="color:var(--orange);font-weight:700">OR: </span><span style="color:var(--dim)">${b.alt}</span></div>`;
+    if (b.n) h += `<div class="sched-note">${b.n}</div>`;
+    h += `</div></div>`;
+  });
+
+  // Day selector
+  h += `<div class="card" style="margin-top:10px"><div style="color:var(--dim);font-size:10px;font-weight:600;margin-bottom:6px">VIEW OTHER DAYS</div><div style="display:flex;gap:4px">${DOW.map((d,i) => `<button onclick="viewDay(${i})" style="flex:1;padding:6px 0;border-radius:6px;border:1px solid ${i===todayDow?'var(--accent)':'var(--border)'};background:${i===todayDow?'color-mix(in srgb,var(--accent) 15%,var(--bg))':'var(--bg)'};color:${i===todayDow?'var(--accent)':'var(--dim)'};font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">${d}</button>`).join('')}</div></div>`;
+
+  return h;
+}
+
+function renderBudget() {
+  const inc = 1000000;
+  const total = BUDGET.reduce((s,b)=>s+b.a,0);
+  const fixed = BUDGET.filter(b=>b.f).reduce((s,b)=>s+b.a,0);
+  const flex = total - fixed;
+
+  let h = `<div class="card"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">`;
+  h += `<div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div style="color:var(--red);font-size:16px;font-weight:800">${(fixed/1000).toFixed(0)}K</div><div style="color:var(--dim);font-size:8px">FIXED</div></div>`;
+  h += `<div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div style="color:var(--accent);font-size:16px;font-weight:800">${(flex/1000).toFixed(0)}K</div><div style="color:var(--dim);font-size:8px">FLEXIBLE</div></div>`;
+  h += `<div style="background:var(--bg);border-radius:8px;padding:8px;text-align:center"><div style="color:${total>inc?'var(--red)':'var(--green)'};font-size:16px;font-weight:800">${((inc-total)/1000).toFixed(0)}K</div><div style="color:var(--dim);font-size:8px">LEFT</div></div>`;
+  h += `</div>`;
+
+  BUDGET.forEach(b => {
+    const p = Math.round(b.a/inc*100);
+    h += `<div class="budget-bar"><div class="bar-label"><span>${b.n}</span><span style="color:${b.c};font-weight:700;font-family:monospace">${(b.a/1000).toFixed(0)}K (${p}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${b.c}"></div></div></div>`;
+  });
+
+  h += `<div style="background:${total>inc?'color-mix(in srgb,var(--red) 10%,var(--bg))':'color-mix(in srgb,var(--green) 10%,var(--bg))'};border-radius:8px;padding:10px;display:flex;justify-content:space-between"><span style="font-weight:700;font-size:12px">Total</span><span style="color:${total>inc?'var(--red)':'var(--green)'};font-size:14px;font-weight:800">${(total/1000).toFixed(0)}K / ${(inc/1000).toFixed(0)}K</span></div>`;
+  h += `</div>`;
+
+  // Payday ritual
+  h += `<div class="card" style="border-left:3px solid var(--green)"><div style="color:var(--green);font-size:12px;font-weight:700;margin-bottom:6px">PAYDAY RITUAL</div><div style="color:var(--dim);font-size:11px;line-height:1.8"><strong style="color:var(--text)">1.</strong> Tithe 130K<br><strong style="color:var(--text)">2.</strong> Transfer Xeno 100K + SACCO 100K<br><strong style="color:var(--text)">3.</strong> Cert fund 50K (separate M-Money)<br><strong style="color:var(--text)">4.</strong> Emergency 30K (separate account)<br><strong style="color:var(--text)">5.</strong> Internet 100K + Gym 40K<br><strong style="color:var(--text)">6.</strong> Remaining ~450K = monthly cash<br><strong style="color:var(--accent)">Weekly allowance: ~105K</strong></div></div>`;
+
+  // Transport breakdown
+  h += `<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Weekly Transport</div>`;
+  [{d:'Mon',t:'10K'},{d:'Tue',t:'10K'},{d:'Wed',t:'10K'},{d:'Thu',t:'0 (home!)'},{d:'Fri',t:'15K'},{d:'Wknd',t:'~15K'}].forEach(r => {
+    h += `<div style="display:flex;justify-content:space-between;font-size:10px;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 15%,transparent)"><span style="font-weight:600">${r.d}</span><span style="color:${r.t==='0 (home!)'?'var(--green)':'var(--orange)'};font-weight:700">${r.t}</span></div>`;
+  });
+  h += `<div style="display:flex;justify-content:space-between;font-size:11px;padding-top:6px;border-top:1px solid var(--border);margin-top:4px"><span style="font-weight:700">Weekly total</span><span style="color:var(--orange);font-weight:800">~50-55K</span></div></div>`;
+
+  return h;
+}
+
+function renderInsights() {
+  // Streak
+  let streak = 0;
+  for (let i=0;i<90;i++) { const d=new Date(today);d.setDate(d.getDate()-i); const s=dayScore(dateStr(d),d.getDay()); if(s.pct>=60&&s.total>0)streak++;else if(i>0)break }
+
+  let h = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:14px;font-weight:700">Current Streak</div><div style="color:var(--dim);font-size:10px">Days with 60%+ completion</div></div><div style="color:${streak>=7?'var(--green)':streak>=3?'var(--accent)':'var(--dim)'};font-size:36px;font-weight:800">${streak}<span style="font-size:14px;color:var(--dim)">d</span></div></div></div>`;
+
+  // Weekly trend
+  const wks = [];
+  for (let w=0;w<8;w++) { const ds=getWeekDates(-w); const ss=ds.filter(d=>d<=today).map(d=>dayScore(dateStr(d),d.getDay())); const a=ss.length?Math.round(ss.reduce((s,x)=>s+x.pct,0)/ss.length):0; const has=ss.some(s=>s.done>0); if(has)wks.push({w:dateStr(ds[0]),a}) }
+  if (wks.length > 1) {
+    wks.reverse();
+    h += `<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Weekly Trend</div><div style="display:flex;align-items:flex-end;gap:4px;height:70px">${wks.map(w => {
+      const c = w.a>=70?'var(--green)':w.a>=50?'var(--accent)':'var(--red)';
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="color:var(--dim);font-size:8px">${w.a}%</span><div style="width:100%;border-radius:4px;height:${Math.max(w.a*0.6,4)}px;background:${c}"></div><span style="color:var(--dim);font-size:7px">${w.w.slice(5)}</span></div>`;
+    }).join('')}</div></div>`;
+  }
+
+  // Habit stats (4 weeks)
+  const stats = ITEMS.map(item => {
+    let hits=0,poss=0;
+    for(let i=0;i<28;i++){const d=new Date(today);d.setDate(d.getDate()-i);if(item.days.includes(d.getDay())){poss++;if(DB.checked(dateStr(d),item.id))hits++}}
+    return {...item,hits,poss,pct:poss?Math.round(hits/poss*100):0};
+  }).sort((a,b)=>a.pct-b.pct);
+
+  h += `<div class="card" style="border-left:3px solid var(--red)"><div style="color:var(--red);font-size:12px;font-weight:700;margin-bottom:8px">Weakest Habits (4 weeks)</div>`;
+  stats.slice(0,4).forEach(s => {
+    const c = s.pct>=70?'var(--green)':s.pct>=40?'var(--accent)':'var(--red)';
+    h += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="font-size:13px;width:20px">${s.icon}</span><span style="color:var(--text);font-size:11px;flex:1">${s.label}</span><div style="width:50px;background:var(--bg);border-radius:3px;height:5px;overflow:hidden"><div style="width:${s.pct}%;height:100%;background:${c};border-radius:3px"></div></div><span style="color:${c};font-size:11px;font-weight:700;width:32px;text-align:right">${s.pct}%</span></div>`;
+  });
+  h += `</div>`;
+
+  h += `<div class="card" style="border-left:3px solid var(--green)"><div style="color:var(--green);font-size:12px;font-weight:700;margin-bottom:8px">Strongest Habits</div>`;
+  stats.slice(-3).reverse().forEach(s => {
+    h += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="font-size:13px;width:20px">${s.icon}</span><span style="color:var(--text);font-size:11px;flex:1">${s.label}</span><span style="color:var(--green);font-size:11px;font-weight:700">${s.pct}%</span></div>`;
+  });
+  h += `</div>`;
+
+  // Lessons log
+  const allL = Object.entries(DB.lessons).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,14);
+  if (allL.length) {
+    h += `<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:8px">Recent Notes</div>`;
+    allL.forEach(([date,items]) => {
+      h += `<div style="margin-bottom:6px"><div style="color:var(--accent);font-size:10px;font-weight:700">${date}</div>`;
+      items.forEach(l => h += `<div style="color:var(--dim);font-size:10px;padding-left:8px;margin-top:1px">• ${esc(l)}</div>`);
+      h += `</div>`;
+    });
+    h += `</div>`;
+  }
+
+  // Tips
+  h += `<div class="card"><div style="font-size:12px;font-weight:700;margin-bottom:6px">How to use Insights</div><div style="color:var(--dim);font-size:11px;line-height:1.7"><strong style="color:var(--accent)">Every Sunday:</strong> Check weakest habits. Pick bottom 2 as next week's focus. If something stays below 40% for 3 weeks, ask: is the schedule wrong or my discipline? Adjust accordingly.</div></div>`;
+
+  h += `<button onclick="if(confirm('Erase ALL data?')){DB.reset();render()}" style="background:none;border:1px solid color-mix(in srgb,var(--red) 25%,transparent);border-radius:8px;padding:8px 16px;color:var(--red);font-size:10px;cursor:pointer;font-family:inherit;opacity:0.5;width:100%">Reset all data</button>`;
+
+  return h;
+}
+
+// ===== ACTIONS =====
+function switchTab(id) { currentTab = id; render() }
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+function addNote() { const inp=document.getElementById('noteInput'); if(inp&&inp.value.trim()){DB.addNote(todayS,inp.value.trim());render()} }
+function delNote(date,i) { DB.delNote(date,i); render() }
+function weekNav(dir) { if(dir>0&&weekOffset>=0)return; weekOffset+=dir; render() }
+function setWk(wk,id,v) { DB.wSet(wk,id,v); render() }
+function viewDay(dow) {
+  // Temporarily override todayDow for schedule view
+  const orig = SCHEDULE[todayDow];
+  // We need a way to show other days — store in global
+  window._viewDow = dow;
+  currentTab = 'schedule';
+  render();
+}
+
+function bindEvents() {
+  // Toggle check items
+  document.querySelectorAll('[data-toggle]').forEach(el => {
+    el.onclick = () => { DB.toggle(todayS, el.dataset.toggle); render() };
+  });
+  // Weekly number inputs
+  document.querySelectorAll('.wk-num').forEach(el => {
+    el.onchange = () => { DB.wSet(el.dataset.wk, el.dataset.wid, el.value); };
+  });
+  // Reflection textarea
+  const ref = document.getElementById('reflectionBox');
+  if (ref) { ref.onblur = () => DB.wSet(ref.dataset.wk, 'reflection', ref.value); }
+  // Note input enter key
+  const ni = document.getElementById('noteInput');
+  if (ni) ni.onkeydown = e => { if(e.key==='Enter') addNote() };
+}
+
+// Override schedule render to support viewing other days
+const _origRenderSchedule = renderSchedule;
+renderSchedule = function() {
+  const dow = window._viewDow !== undefined ? window._viewDow : todayDow;
+  const sched = SCHEDULE[dow];
+  const dayName = DOW_FULL[dow];
+
+  let h = `<div class="card" style="border-top:3px solid var(--accent)"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:16px;font-weight:800">${dayName}</span><span class="tag" style="background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)">${sched.theme}</span></div></div>`;
+
+  sched.blocks.forEach(b => {
+    const c = DEPTCOLORS[b.d] || 'var(--dim)';
+    h += `<div class="sched-block"><div class="sched-time" style="color:${b.l?'var(--dim)':'var(--accent)'}">${b.t}${b.dur?`<div style="color:var(--dim);font-size:8px">${b.dur}</div>`:''}</div><div class="sched-bar" style="background:${b.l?'#475569':c}"></div><div style="flex:1"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span class="sched-act" style="color:${b.l?'var(--dim)':'var(--text)'}">${b.a}</span><span class="tag" style="background:color-mix(in srgb,${b.l?'#475569':c} 15%,transparent);color:${b.l?'#475569':c}">${b.l?'FIXED':b.d}</span></div>`;
+    if (b.g) { h += `<div class="sched-goals">`; b.g.forEach(g => h += `<div class="sched-goal"><span style="color:${c};font-size:8px;margin-top:2px">▸</span><span>${g}</span></div>`); h += `</div>` }
+    if (b.alt) h += `<div class="sched-alt"><span style="color:var(--orange);font-weight:700">OR: </span><span style="color:var(--dim)">${b.alt}</span></div>`;
+    if (b.n) h += `<div class="sched-note">${b.n}</div>`;
+    h += `</div></div>`;
+  });
+
+  h += `<div class="card" style="margin-top:10px"><div style="color:var(--dim);font-size:10px;font-weight:600;margin-bottom:6px">VIEW OTHER DAYS</div><div style="display:flex;gap:4px">${DOW.map((d,i) => `<button onclick="window._viewDow=${i};render()" style="flex:1;padding:6px 0;border-radius:6px;border:1px solid ${i===dow?'var(--accent)':'var(--border)'};background:${i===dow?'color-mix(in srgb,var(--accent) 15%,var(--bg))':'var(--bg)'};color:${i===dow?'var(--accent)':'var(--dim)'};font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">${d}</button>`).join('')}</div></div>`;
+
+  return h;
+};
+
+// Service worker registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+render();
+</script>
+</body>
+</html>
